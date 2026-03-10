@@ -1,0 +1,17 @@
+[project]
+name = "pythonproject6"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.13"
+dependencies = [
+    "chromadb>=1.5.2",
+    "datasets>=4.6.1",
+    "embeddings>=0.0.8",
+    "fastapi>=0.135.1",
+    "langchain-community>=0.4.1",
+    "langchain-core>=1.2.14",
+    "langgraph>=1.0.10",
+    "openai>=2.24.0",
+    "schemas>=0.7.1",
+    "sentence-transformers>=5.2.3",
+]

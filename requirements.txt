@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+langchain==0.2.16
+langchain-community==0.2.16
+langchain-openai
+langgraph
+chromadb
+datasets
+sentence-transformers
+python-dotenv
+requests
+numpy
+openai

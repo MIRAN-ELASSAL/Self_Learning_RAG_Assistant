@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Self Learning RAG </title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+pre{
+white-space:pre-wrap;
+}
+</style>
+
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-purple-100 h-screen flex flex-col">
+
+<!-- HEADER -->
+
+<div class="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-4 text-xl font-bold">
+
+<span>🤖 Self Learning RAG Assistant</span>
+
+</div>
+
+
+<!-- CHAT WINDOW -->
+
+<div id="chat" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+
+<!-- INPUT AREA -->
+
+<div class="bg-white p-4 shadow-lg flex gap-3">
+
+<input
+id="prompt"
+class="flex-1 p-3 border rounded-lg"
+placeholder="Ask something..."
+onkeypress="handleKey(event)"
+>
+
+<button
+onclick="sendQuery()"
+class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg"
+>
+Send
+</button>
+
+<button
+id="teachBtn"
+onclick="teachFunction()"
+class="hidden bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg"
+>
+Teach
+</button>
+
+</div>
+
+
+<script>
+
+function handleKey(event){
+if(event.key === "Enter"){
+event.preventDefault()
+sendQuery()
+}
+}
+
+async function sendQuery(){
+
+const input = document.getElementById("prompt")
+const prompt = input.value.trim()
+
+if(prompt === "") return
+
+addMessage(prompt,"user")
+
+input.value = ""
+
+addTyping()
+
+const res = await fetch("/query",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({prompt:prompt})
+})
+
+const data = await res.json()
+
+removeTyping()
+
+addMessage(data.response,"assistant")
+
+if(data.teach_required){
+showTeachButton()
+}else{
+hideTeachButton()
+}
+
+}
+
+function addMessage(text,role){
+
+const chat = document.getElementById("chat")
+
+const wrapper = document.createElement("div")
+
+wrapper.className = role === "user"
+? "flex justify-end"
+: "flex justify-start"
+
+const bubble = document.createElement("div")
+
+bubble.className =
+role === "user"
+? "bg-blue-500 text-white p-3 rounded-xl max-w-xl shadow"
+: "bg-white p-3 rounded-xl max-w-xl shadow border"
+
+bubble.innerHTML = "<pre>"+text+"</pre>"
+
+wrapper.appendChild(bubble)
+
+chat.appendChild(wrapper)
+
+chat.scrollTop = chat.scrollHeight
+
+}
+
+function addTyping(){
+
+const chat = document.getElementById("chat")
+
+const typing = document.createElement("div")
+
+typing.id = "typing"
+
+typing.className = "text-gray-500"
+
+typing.innerText = "Assistant is thinking..."
+
+chat.appendChild(typing)
+
+chat.scrollTop = chat.scrollHeight
+
+}
+
+function removeTyping(){
+
+const typing = document.getElementById("typing")
+
+if(typing){
+typing.remove()
+}
+
+}
+
+function showTeachButton(){
+document.getElementById("teachBtn").classList.remove("hidden")
+}
+
+function hideTeachButton(){
+document.getElementById("teachBtn").classList.add("hidden")
+}
+
+
+/* ---------- TEACH FORM ---------- */
+
+function teachFunction(){
+
+const chat = document.getElementById("chat")
+
+const formWrapper = document.createElement("div")
+formWrapper.className = "flex justify-start teachForm"
+
+const form = document.createElement("div")
+
+form.className = "bg-white p-4 rounded-xl shadow border max-w-xl space-y-3"
+
+form.innerHTML = `
+
+<div class="flex justify-between items-center">
+
+<div class="font-semibold text-gray-700">Teach New Function</div>
+
+<button
+onclick="closeTeachForm()"
+class="text-red-500 font-bold text-lg"
+>
+✕
+</button>
+
+</div>
+
+<input id="teachName"
+class="w-full p-2 border rounded"
+placeholder="Function name">
+
+<textarea id="teachCode"
+class="w-full p-2 border rounded"
+rows="4"
+placeholder="Paste function code"></textarea>
+
+<textarea id="teachExplanation"
+class="w-full p-2 border rounded"
+rows="2"
+placeholder="Explanation"></textarea>
+
+<div class="flex gap-3">
+
+<button
+onclick="submitTeach()"
+class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded"
+>
+Submit
+</button>
+
+<button
+onclick="closeTeachForm()"
+class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded"
+>
+Cancel
+</button>
+
+</div>
+
+`
+
+formWrapper.appendChild(form)
+
+chat.appendChild(formWrapper)
+
+chat.scrollTop = chat.scrollHeight
+
+}
+
+
+/* ---------- CLOSE FORM ---------- */
+
+function closeTeachForm(){
+
+const forms = document.querySelectorAll(".teachForm")
+
+forms.forEach(form => form.remove())
+
+hideTeachButton()
+
+}
+
+
+/* ---------- SUBMIT TEACH ---------- */
+
+async function submitTeach(){
+
+const name = document.getElementById("teachName").value
+const code = document.getElementById("teachCode").value
+const explanation = document.getElementById("teachExplanation").value
+
+const res = await fetch("/teach",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+name:name,
+code:code,
+explanation:explanation
+})
+})
+
+const data = await res.json()
+
+closeTeachForm()
+
+addMessage("✅ Function learned successfully!","assistant")
+
+hideTeachButton()
+
+}
+
+</script>
+
+</body>
+</html>
